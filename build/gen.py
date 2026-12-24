@@ -157,10 +157,9 @@ def notes_for(k):
 EVENT_NOTES={
  'volcarona':['Volcarona event battle inside the Ruins, on a pedestal (lvl 60)'],
  'spiritomb':['Odd Keystone in a graveyard: give it 107 LIFE FORCE (harvested from Ghost types) and Spiritomb appears for an event battle (lvl 25)'],
- 'banette':['A Banette Poké Doll can lie in a graveyard; touching it starts an event battle (lvl 24)'],
+ 'banette':['Animated doll battle in Graveyard (lvl 24)'],
 **{k:[f'The Mega form of {b}. Megas can\'t be made by evolving: catch the wild one.'] for k,b in [('mega_venusaur','Venusaur'),('mega_charizard_x','Charizard'),('mega_charizard_y','Charizard'),('mega_blastoise','Blastoise'),('mega_gyarados','Gyarados'),('mega_sharpedo','Sharpedo'),('mega_kangaskhan','Kangaskhan')]},
  'mega_gengar':['The Mega form of Gengar, fought as a boss: 300 HP, catch rate 3, and it knows only Shadow Claw, Night Shade and Lick. Megas can\'t be made by evolving.'],
- 'mimikyu':['A Mimikyu Poké Doll can lie in a graveyard; touching it starts an event battle (lvl 24)'],
 }
 def where(k):
     import data2 as DD
@@ -323,7 +322,7 @@ def entry(k,hashes):
     
     mv=''.join(moverow(l) for l in s['learnset'] if l['move'] in MOVES)
     return f'''<section class="entry" id="e-{k}"><h1>{html.escape(name(k))}</h1><div class="hero">{pic(k,"art")}<table class="kv">
-<tr><th>National №</th><td>{s["dex"]}</td></tr><tr><th>Type</th><td>{chips}</td></tr><tr><th>Height</th><td>{s["height_m"]} m</td></tr><tr><th>Weight</th><td>{s["weight_kg"]} kg</td></tr><tr><th>Catch rate</th><td>{s["catch_rate"]} <small class="mutd">(out of 255; higher is easier)</small></td></tr><tr><th>Growth rate</th><td>{GROWTH(s["growth_rate"])}</td></tr></table>{ow(k)}<figcaption>Overworld</figcaption></figure></div>
+<tr><th>National №</th><td>{s["dex"]}</td></tr><tr><th>Type</th><td>{chips}</td></tr><tr><th>Height</th><td>{(str(s["height_m"])+" m") if float(s.get("height_m") or 0) else "— <small class=\"mutd\">(not in the game's data)</small>"}</td></tr><tr><th>Weight</th><td>{(str(s["weight_kg"])+" kg") if float(s.get("weight_kg") or 0) else "— <small class=\"mutd\">(not in the game's data)</small>"}</td></tr><tr><th>Catch rate</th><td>{s["catch_rate"]} <small class="mutd">(out of 255; higher is easier)</small></td></tr><tr><th>Growth rate</th><td>{GROWTH(s["growth_rate"])}</td></tr></table>{ow(k)}<figcaption>Overworld</figcaption></figure></div>
 <h2>Field skills</h2>{fs_html(k)}<h2>Base stats</h2>{stats(s)}<h2>Type defenses</h2>{defenses(T)}
 <h2>Evolution chart</h2>{evo_html(k,hashes)}<h2>Where to find</h2>{where(k)}<h2>Harvest</h2>{likes_html(k)}{harvest_html(k)}<h2>Level-up moves</h2><table class="mv"><tr><th>Lv</th><th>Move</th><th>Type</th><th>Cat.</th><th>Power</th><th>Acc.</th></tr>{mv}</table><h2>Overworld behavior</h2>{behavior_html(k)}<h2>Breeding</h2>{breeding_html(k)}</section>'''
 CSS='''

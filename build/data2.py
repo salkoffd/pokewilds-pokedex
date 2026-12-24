@@ -58,7 +58,11 @@ for k,L in ENC.items():
     for e in L: e['ov']= e not in BASE.get(k,[]) if 'ov' not in e else e['ov']
 RARE={'articuno':'Snow','moltres':'Volcano','zapdos':'Oasis','entei':'Mountain','suicune':'Snow','raikou':'Oasis','arceus':'Anywhere','celebi':'Deep Forest','mew':'Deep Forest'}
 for k,a in RARE.items():
-    ENC.setdefault(k,[]).append(dict(area=a,route='rare',method='Rare spawn, lvl 70, about 1 in '+('10,000' if k in('arceus','mew') else '12,500')+' steps',via=None,ov=False))
+    odds='10,000' if k in('arceus','mew') else '12,500'
+    where='anywhere outside' if k=='arceus' else 'in this biome'
+    after=('Only one at a time, and more can appear even after you catch one.' if k=='mew' else
+           'Only one at a time. Once you catch it, it never appears again in that world; if you run or knock it out, it can appear again.')
+    ENC.setdefault(k,[]).append(dict(area=a,route='rare',method=f'Rare spawn (lvl 70). Every step you take {where} has a 1 in {odds} chance of it appearing 3 to 8 tiles away (steps while flying don\'t count). {after}',via=None,ov=False))
 PAGE={'savanna1':'Savanna','savanna2':'Savanna clearing','beach1':'Sandy grass on islands','beach2':'Beach','beach2_rocks':'Beach rocks','beach2_plateau':'Beach plateau','beach2_water':'Beach shallows','mountain1':'Mountain','mountain1_water1':'Mountain lake','forest1':'Forest','deep_forest':'Deep Forest','wooded_lake1':'Wooded Lake','wooded_lake_water1':'Wooded Lake water','wooded_lake_fishing1':'Wooded Lake','desert1':'Desert','sand_pit1':'Desert sand pit','sand_fishing1':'Desert sand','oasis1':'Oasis','oasis_pond1':'Oasis pond','ruins1_outer':'Ruins (outside)','ruins1_inner':'Ruins (inside)','snow1':'Snow','graveyard1':'Graveyard','volcano1':'Volcano','pkmnmansion1':'Pokémon Mansion','sea1':'Sea','ocean1':'Ocean','river1':'Rivers and other water','rock_smash1':'Smash rocks','ghost':'Deep Forest, Graveyard or Wooded Lake'}
 GHOSTS=["litwick","lampent","chandelure","mimikyu","misdreavus","sableye","gastly","haunter","gengar"]
 for g in GHOSTS:

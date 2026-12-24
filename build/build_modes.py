@@ -123,7 +123,10 @@ BRV=broken_set(GV); BRO=broken_set(GO)
 print('broken art: vanilla',sorted(BRV),'overhaul',sorted(BRO))
 BROKEN_NOTE='<p class="note wnote"><b>Battle sprite bug:</b> the game\'s picture for this Pokémon is squashed into a thin strip, so it shows up broken in battle.</p>'
 print('shared art: vanilla',len(SHV),'overhaul',len(SHO))
-OWNERS={'goomy','ursaring','slaking','dedenne','swoobat','vanillite','komala','decidueye','fomantis','eldegoss'}
+OWNERS={'goomy','growlithe','ursaring','slaking','dedenne','swoobat','vanillite','komala','decidueye','fomantis','eldegoss'}
+# Near-copies the exact-match check can't see: Growlithe Hisuian's battle sprite is Growlithe's
+# with a few pixels changed (checked by comparing every battle sprite).
+for _d in (SHV,SHO): _d['growlithe_hisuian']=['growlithe']
 OWNER_OF={}
 for _k,_o in SHV.items():
     _g=[_k]+_o; _w=[x for x in _g if x in OWNERS]
@@ -209,8 +212,9 @@ def habchips(k):
 def notes(k):
     out=[n for n in GO['notes_for'](k) if not n.startswith('Rare legendary')]
     if k in MEGA_SHORT: out=[MEGA_SHORT[k]]
-    if any(e['route']=='rare' for e in DD.ENC.get(k,[])): out.append('Rare spawn, once per save' if k!='mew' else 'Rare spawn')
-    if k=='sliggoo': out.append('Overhaul data lists it as #704 (bug)')
+    SHORT={'volcarona':'Event battle in the Ruins (lvl 60)','spiritomb':'Odd Keystone event in a Graveyard (lvl 25)'}
+    if k in SHORT: out=[SHORT[k]]
+    if any(e['route']=='rare' for e in DD.ENC.get(k,[])): out.append('Rare spawn until you catch it' if k!='mew' else 'Rare spawn, can appear again after you catch one')
     if k=='ursaluna': out.append('Game data lists it as #217 (bug)')
     return out
 def fsk(G,k): return ''.join(f'<span class="chip" title="{G["FM_DESC"][m]}">{m}</span>' for m in G['field_skills'](k)) or '<span class="none">—</span>'
@@ -218,10 +222,11 @@ rows=[]
 for k in KEYS:
     tv='/'.join(t.title() for t in DV[k]['types']); to='/'.join(t.title() for t in D[k]['types'])
     hv='|'.join(a for a in DD.areas(k) if any(not e['ov'] for e in DD.ENC[k] if e['area']==a)); ho='|'.join(DD.areas(k))
-    rows.append((D[k]['dex'],f'''<a class="row" href="#{k}" data-n="{html.escape(nice(k).lower())} {D[k]['dex']}" data-tv="{' '.join(DV[k]['types'])}" data-to="{' '.join(D[k]['types'])}" data-hv="{hv}" data-ho="{ho}" data-fv="{' '.join(GV['field_skills'](k))}" data-fo="{' '.join(GO['field_skills'](k))}"><div class="num">{D[k]['dex']}</div>{artcell(k,'f')}{artcell(k,'o')}<div class="nm">{html.escape(nice(k))}<small>{dual(html.escape(tv),html.escape(to))}</small></div><div class="chips">{habchips(k)}</div><div class="chips">{dual(fsk(GV,k),fsk(GO,k))}</div><div class="note">{'<br>'.join(map(html.escape,notes(k))) or '<span class="none">—</span>'}</div></a>'''))
+    rows.append((KEYS.index(k),f'''<a class="row" href="#{k}" data-n="{html.escape(nice(k).lower())} {D[k]['dex']}" data-tv="{' '.join(DV[k]['types'])}" data-to="{' '.join(D[k]['types'])}" data-hv="{hv}" data-ho="{ho}" data-fv="{' '.join(GV['field_skills'](k))}" data-fo="{' '.join(GO['field_skills'](k))}"><div class="num">{D[k]['dex']}</div>{artcell(k,'f')}{artcell(k,'o')}<div class="nm">{html.escape(nice(k))}<small>{dual(html.escape(tv),html.escape(to))}</small></div><div class="chips">{habchips(k)}</div><div class="chips">{dual(fsk(GV,k),fsk(GO,k))}</div><div class="note">{'<br>'.join(map(html.escape,notes(k))) or '<span class="none">—</span>'}</div></a>'''))
 def ph(dex,nm,f=None,o=None,note=''):
     a=cell(f,'f',van=True) if f else cell(None,'f'); b=cell(o,'o',van=True) if o else cell(None,'o')
-    return (dex,f'''<div class="row placeholder" data-n="{nm.lower()} {dex}" data-tv="" data-to="" data-hv="" data-ho="" data-fv="" data-fo=""><div class="num">{dex}</div><div>{a}</div><div>{b}</div><div class="nm">{nm}<small>Not in v0.11 data</small></div><div class="none">—</div><div class="none">—</div><div class="note none">{note}</div></div>''')
+    _pos=next((i for i,kk in enumerate(KEYS) if D[kk]['dex']>dex and not _reg(kk)),len(KEYS))-0.5
+    return (_pos,f'''<div class="row placeholder" data-n="{nm.lower()} {dex}" data-tv="" data-to="" data-hv="" data-ho="" data-fv="" data-fo=""><div class="num">{dex}</div><div>{a}</div><div>{b}</div><div class="nm">{nm}<small>Not in v0.11 data</small></div><div class="none">—</div><div class="none">—</div><div class="note none">{note}</div></div>''')
 SHARED={'res://assets/original_pokemon/shellos_east/front.png':"This is Goomy's picture"}
 rows.append(ph(422,'Shellos','res://assets/original_pokemon/shellos_east/front.png','res://assets/original_pokemon/shellos_east/overworld.png','No species data. Its battle art file is a copy of Goomy\'s; its overworld art is real but not linked to any species.'))
 SHARED={}
