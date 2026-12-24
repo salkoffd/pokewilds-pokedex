@@ -48,6 +48,7 @@ def frontpath(k):
     if has(e): return e
     if k=='unown': return frontpath('unown_a')
 def owpath(k):
+    if k=='unown': return owpath('unown_a')  # Unown only appears as a letter form; show A
     if k in G3L_OW: return f'res://assets/gen3_legendaries/{k}-overworld-normal.png'
     s=D.get(k) or {}
     if has(s.get('overworld')): return s['overworld']
@@ -159,7 +160,6 @@ EVENT_NOTES={
  'banette':['A Banette Poké Doll can lie in a graveyard; touching it starts an event battle (lvl 24)'],
 **{k:[f'The Mega form of {b}. Megas can\'t be made by evolving: catch the wild one.'] for k,b in [('mega_venusaur','Venusaur'),('mega_charizard_x','Charizard'),('mega_charizard_y','Charizard'),('mega_blastoise','Blastoise'),('mega_gyarados','Gyarados'),('mega_sharpedo','Sharpedo'),('mega_kangaskhan','Kangaskhan')]},
  'mega_gengar':['The Mega form of Gengar, fought as a boss: 300 HP, catch rate 3, and it knows only Shadow Claw, Night Shade and Lick. Megas can\'t be made by evolving.'],
-**{b:[t] for b,t in [('venusaur','A wild Mega Venusaur also lives in a forest, one per world (lvl 70).'),('charizard','A wild Mega Charizard (X or Y) also lives in the volcano, one per world (lvl 70).'),('blastoise','A wild Mega Blastoise also lives on a tidal beach, one per world (lvl 70).'),('gyarados','A wild Mega Gyarados also lives in the water, one per world (lvl 70).'),('sharpedo','A wild Mega Sharpedo also lives in the water, one per world (lvl 70).'),('kangaskhan','A wild Mega Kangaskhan also lives in the desert, one per world (lvl 70).'),('gengar','Mega Gengar is a boss battle in the forest nearest your start, one per world (lvl 70).')]},
  'mimikyu':['A Mimikyu Poké Doll can lie in a graveyard; touching it starts an event battle (lvl 24)'],
 }
 def where(k):

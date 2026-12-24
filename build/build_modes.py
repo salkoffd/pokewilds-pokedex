@@ -64,7 +64,28 @@ for G in (GV,GO):
     G['name']=nice; G['D']['sliggoo']['dex']=705; G['D']['ursaluna']['dex']=901
 D=GO['D']; DV=GV['D']
 KEYS=[k for k in D if not k.startswith('unown_')]
-KEYS.sort(key=lambda k:(D[k]['dex'],k))
+REGIONAL=('_alolan','_galarian','_hisuian')
+def _reg(k):
+    for r in REGIONAL:
+        if r in k: return r
+    return None
+def _sortkey(k):
+    """Pokédex order, but each regional line comes right after its normal line:
+    Growlithe, Arcanine, Growlithe Hisuian, Arcanine Hisuian. Megas follow their base form."""
+    r=_reg(k)
+    if not r: return (D[k]['dex'],0,1 if k.startswith('mega_') else 0,k)
+    base=k.replace(r,'',1); anchor=k; stage=0
+    while True:
+        nxt=[e['species']+r for e in GV['D'].get(anchor.replace(r,'',1),{}).get('evolutions',[]) if e['species']+r in D]
+        if not nxt: break
+        anchor=nxt[0]; stage+=1
+    end=base; seen=set()
+    while end not in seen:
+        seen.add(end); ev=GV['D'].get(end,{}).get('evolutions',[])
+        if not ev or ev[0]['species'] not in D: break
+        end=ev[0]['species']
+    return (max(D[anchor]['dex'],D[end]['dex'] if end in D else 0),1,-stage,k)
+KEYS.sort(key=_sortkey)
 hashes=set(KEYS)
 import hashlib,collections
 def shared_map(G,van):
@@ -84,6 +105,23 @@ def shared_map(G,van):
             for k in ks: out[k]=[x for x in ks if x!=k]
     return out,P_
 SHV,PV=shared_map(GV,True); SHO,PO=shared_map(GO,False)
+def broken_set(G):
+    # battle sprites whose file is squashed into a thin vertical strip (the game shows them like that too)
+    from PIL import Image as _I; import io as _io
+    out=set()
+    for k in KEYS:
+        p=G['frontpath'](k)
+        if not p: continue
+        try: b=G['Z'].read(G['RES'][p]) if p in G['RES'] else open(G['P']+p[6:],'rb').read()
+        except Exception: continue
+        im=_I.open(_io.BytesIO(b)).convert('RGBA'); w,h=im.size
+        if h>w: im=im.crop((0,0,w,w))
+        bb=im.getbbox()
+        if bb and (bb[2]-bb[0])*3<(bb[3]-bb[1]): out.add(k)
+    return out
+BRV=broken_set(GV); BRO=broken_set(GO)
+print('broken art: vanilla',sorted(BRV),'overhaul',sorted(BRO))
+BROKEN_NOTE='<p class="note wnote"><b>Battle sprite bug:</b> the game\'s picture for this Pokémon is squashed into a thin strip, so it shows up broken in battle.</p>'
 print('shared art: vanilla',len(SHV),'overhaul',len(SHO))
 OWNERS={'goomy','ursaring','slaking','dedenne','swoobat','vanillite','komala','decidueye','fomantis','eldegoss'}
 OWNER_OF={}
@@ -115,7 +153,7 @@ def combine(hv,ho):
 ENT={}; ndiff=0
 for k in KEYS:
     hv=GV['entry'](k,hashes); ho=GO['entry'](k,hashes)
-    hv=hv.replace('<h2>Field skills</h2>',wrong_note(k,SHV)+'<h2>Field skills</h2>',1); ho=ho.replace('<h2>Field skills</h2>',wrong_note(k,SHO)+'<h2>Field skills</h2>',1)
+    hv=hv.replace('<h2>Field skills</h2>',wrong_note(k,SHV)+(BROKEN_NOTE if k in BRV else '')+'<h2>Field skills</h2>',1); ho=ho.replace('<h2>Field skills</h2>',wrong_note(k,SHO)+(BROKEN_NOTE if k in BRO else '')+'<h2>Field skills</h2>',1)
     if k=='ursaluna':
         hv=hv.replace('<tr><th>National №</th><td>901</td>','<tr><th>National №</th><td>901 <small class="mutd">(the game data lists it as 217, Ursaring\'s number, a bug)</small></td>'); ho=ho.replace('<tr><th>National №</th><td>901</td>','<tr><th>National №</th><td>901 <small class="mutd">(the game data lists it as 217, Ursaring\'s number, a bug)</small></td>')
     if k=='sliggoo': ho=ho.replace('<tr><th>National №</th><td>705</td>','<tr><th>National №</th><td>705 <small class="mutd">(the Gen 3 Overhaul data lists it as 704, a bug)</small></td>')
@@ -140,17 +178,20 @@ def cell(path,kind,fb=False,van=False):
     sc=min(2.5,80/max(sz)) if kind=='o' else 1
     st=f' style="width:{sz[0]*sc:.0f}px;height:{sz[1]*sc:.0f}px"' if kind=='o' else ''
     tag='<small class="g2">Vanilla</small>' if fb and kind=='o' else ''
+    if kind=='f' and path in BROKENP: tag='<small class="wart" title="The game\'s file is squashed into a thin strip">Broken art</small>'
     if kind=='f' and path in SHARED: tag='<small class="wart" title="'+html.escape(SHARED[path])+'">Wrong art</small>'
     return f'<span class="lart"><img class="{cls}" src="{u}" alt=""{st} loading="lazy">'+tag+'</span>'
-SHARED={}
+SHARED={}; BROKENP=set()
 def artcell(k,kind):
-    global SHARED
+    global SHARED,BROKENP
     v=vf(k) if kind=='f' else vo(k)
     o,fb=(of if kind=='f' else oo)(k)
+    BROKENP={v} if k in BRV else set()
     SHARED={v:'This is '+oname(k)+'\'s picture'} if k in SHV else {}
     a=cell(v,kind,van=True)
+    BROKENP={o} if k in BRO else set()
     SHARED={o:'This is '+oname(k)+'\'s picture'} if k in SHO else {}
-    b=cell(o,kind,fb); SHARED={}
+    b=cell(o,kind,fb); SHARED={}; BROKENP=set()
     return f'<div>{a}</div>' if a==b else f'<div><span class="m-v">{a}</span><span class="m-o">{b}</span></div>'
 def dual(a,b): return a if a==b else f'<span class="m-v">{a}</span><span class="m-o">{b}</span>'
 def habchips(k):

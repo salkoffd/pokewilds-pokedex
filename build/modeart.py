@@ -15,6 +15,7 @@ def setup(G):
         if ex(e): return e
         if k=='unown': return vf('unown_a')
     def vo(k):
+        if k=='unown': return vo('unown_a')
         if k in MEGA and ex(f'res://assets/divinakra_megas/{k}-overworld.png'): return f'res://assets/divinakra_megas/{k}-overworld.png'
         p=(D0.get(k) or {}).get('overworld')
         if ex(p): return p
@@ -29,6 +30,7 @@ def setup(G):
         v=vf(k); return (v,True) if v else (None,False)
     SAMEOW={'beheeyem','budew','electivire','hitmontop','ho_oh','petilil'}
     def oo(k):
+        if k=='unown': return oo('unown_a')
         if k in G3O: return f'res://assets/gen3_legendaries/{k}-overworld-normal.png',False
         p=(D.get(k) or {}).get('overworld')
         if p in RES: return p,(k in SAMEOW)
