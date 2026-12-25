@@ -6,7 +6,7 @@ A searchable Pokédex for [Pokéwilds Godot](https://github.com/TryTheSauceBoss/
 
 ## What's in it
 
-- Every Pokémon in the game, with its battle and overworld sprites, where to find it, field skills and notes.
+- Every Pokémon in the game, with its battle and overworld sprites, whether you can obtain it, where to find it, field skills and notes.
 - A page for each Pokémon: stats, type defenses, evolution chart, encounter locations, harvest items, level-up moves, overworld behavior and breeding.
 - A page for each move: type, category, power, accuracy, PP, the game's description, and every Pokémon that learns it by level.
 - A **Vanilla / Gen3 Overhaul** button that switches the whole Pokédex between the base game and the Gen 3 Overhaul mod (the GEN3 OVERHAUL option in the game's settings).
@@ -45,6 +45,7 @@ It takes about a minute and writes a new `index.html` next to the `build` folder
 | `habitat.py` | Reads the route tables and fishing lists. |
 | `modeart.py` | Picks the battle and overworld art the game shows in each mode. |
 | `megas.py` | Adds the wild Megas and the Mega Gengar boss. |
+| `obtainable.py` | Works out which Pokémon you can actually get in each mode (found, event, fossil, evolving or hatching). |
 | `movepages.py` | Builds the move pages, with descriptions made the same way as the game's `move_details.gd`. |
 | `assemble.py` | Puts everything into the single `index.html` page. |
 | `notes.json` | A few hand-checked notes (fossils, events) shown on some pages. |

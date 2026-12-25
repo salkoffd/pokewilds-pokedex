@@ -54,7 +54,7 @@ MEGA_ENC={
 for _k,(_a,_p,_m) in MEGA_ENC.items():
     DD.ENC.setdefault(_k,[]).append(dict(area=_a,route='wf',page=_p,method=f'{_m} (lvl 70)',via=None,ov=False,time='Any time'))
 MEGA_SHORT={k:('Boss battle, once per world' if k=='mega_gengar' else 'Wild Mega, once per world') for k in MEGA_ENC}
-FIX={'farfetch_d':"Farfetch'd",'farfetch_d_galarian':"Farfetch'd Galarian",'sirfetch_d':"Sirfetch'd",'jangmo-o':'Jangmo-o','hakamo-o':'Hakamo-o','kommo-o':'Kommo-o','mrmime':'Mr. Mime','mime_jr':'Mime Jr.','nidoran_m':'Nidoran♂','nidoran_f':'Nidoran♀','mrrime':'Mr. Rime','porygon_z':'Porygon-Z','hooh':'Ho-Oh','farfetchd':"Farfetch'd",'sirfetchd':"Sirfetch'd",'type_null':'Type: Null','jangmo_o':'Jangmo-o','hakamo_o':'Hakamo-o','kommo_o':'Kommo-o'}
+FIX={'mrmime_galarian':'Mr. Mime Galarian','farfetch_d':"Farfetch'd",'farfetch_d_galarian':"Farfetch'd Galarian",'sirfetch_d':"Sirfetch'd",'jangmo-o':'Jangmo-o','hakamo-o':'Hakamo-o','kommo-o':'Kommo-o','mrmime':'Mr. Mime','mime_jr':'Mime Jr.','nidoran_m':'Nidoran♂','nidoran_f':'Nidoran♀','mrrime':'Mr. Rime','porygon_z':'Porygon-Z','hooh':'Ho-Oh','farfetchd':"Farfetch'd",'sirfetchd':"Sirfetch'd",'type_null':'Type: Null','jangmo_o':'Jangmo-o','hakamo_o':'Hakamo-o','kommo_o':'Kommo-o'}
 def nice(k):
     if k in FIX: return FIX[k]
     D=GO['D']
@@ -153,9 +153,16 @@ def combine(hv,ho):
     for a,b in zip(pv,po):
         out+=a if a==b else f'<div class="md-v">{a}</div><div class="md-o">{b}</div>'
     return out
+import obtainable
+OBV=obtainable.compute(GV,False,DD,KEYS); OBO=obtainable.compute(GO,True,DD,KEYS)
+print('obtainable: vanilla',len(OBV),'overhaul',len(OBO))
+NOTAV='<p>Not currently available in this game version.</p>'
+def unavail(h,ok):
+    if ok: return h
+    return re.sub(r'(<h2>Where to find</h2>).*?(?=<h2>)',lambda m:m.group(1)+NOTAV,h,count=1,flags=re.S)
 ENT={}; ndiff=0
 for k in KEYS:
-    hv=GV['entry'](k,hashes); ho=GO['entry'](k,hashes)
+    hv=unavail(GV['entry'](k,hashes),k in OBV); ho=unavail(GO['entry'](k,hashes),k in OBO)
     hv=hv.replace('<h2>Field skills</h2>',wrong_note(k,SHV)+(BROKEN_NOTE if k in BRV else '')+'<h2>Field skills</h2>',1); ho=ho.replace('<h2>Field skills</h2>',wrong_note(k,SHO)+(BROKEN_NOTE if k in BRO else '')+'<h2>Field skills</h2>',1)
     if k=='ursaluna':
         hv=hv.replace('<tr><th>National №</th><td>901</td>','<tr><th>National №</th><td>901 <small class="mutd">(the game data lists it as 217, Ursaring\'s number, a bug)</small></td>'); ho=ho.replace('<tr><th>National №</th><td>901</td>','<tr><th>National №</th><td>901 <small class="mutd">(the game data lists it as 217, Ursaring\'s number, a bug)</small></td>')
@@ -218,15 +225,16 @@ def notes(k):
     if k=='ursaluna': out.append('Game data lists it as #217 (bug)')
     return out
 def fsk(G,k): return ''.join(f'<span class="chip" title="{G["FM_DESC"][m]}">{m}</span>' for m in G['field_skills'](k)) or '<span class="none">—</span>'
+OBMARK='<span class="ob" title="Obtainable">✓</span>'; NOMARK='<span class="none" title="Not obtainable">—</span>'
 rows=[]
 for k in KEYS:
     tv='/'.join(t.title() for t in DV[k]['types']); to='/'.join(t.title() for t in D[k]['types'])
     hv='|'.join(a for a in DD.areas(k) if any(not e['ov'] for e in DD.ENC[k] if e['area']==a)); ho='|'.join(DD.areas(k))
-    rows.append((KEYS.index(k),f'''<a class="row" href="#{k}" data-n="{html.escape(nice(k).lower())} {D[k]['dex']}" data-tv="{' '.join(DV[k]['types'])}" data-to="{' '.join(D[k]['types'])}" data-hv="{hv}" data-ho="{ho}" data-fv="{' '.join(GV['field_skills'](k))}" data-fo="{' '.join(GO['field_skills'](k))}"><div class="num">{D[k]['dex']}</div>{artcell(k,'f')}{artcell(k,'o')}<div class="nm">{html.escape(nice(k))}<small>{dual(html.escape(tv),html.escape(to))}</small></div><div class="chips">{habchips(k)}</div><div class="chips">{dual(fsk(GV,k),fsk(GO,k))}</div><div class="note">{'<br>'.join(map(html.escape,notes(k))) or '<span class="none">—</span>'}</div></a>'''))
+    rows.append((KEYS.index(k),f'''<a class="row" href="#{k}" data-n="{html.escape(nice(k).lower())} {D[k]['dex']}" data-tv="{' '.join(DV[k]['types'])}" data-to="{' '.join(D[k]['types'])}" data-hv="{hv}" data-ho="{ho}" data-fv="{' '.join(GV['field_skills'](k))}" data-fo="{' '.join(GO['field_skills'](k))}" data-obv="{'1' if k in OBV else ''}" data-obo="{'1' if k in OBO else ''}"><div class="num">{D[k]['dex']}</div>{artcell(k,'f')}{artcell(k,'o')}<div class="nm">{html.escape(nice(k))}<small>{dual(html.escape(tv),html.escape(to))}</small></div><div class="obc">{dual(OBMARK if k in OBV else NOMARK, OBMARK if k in OBO else NOMARK)}</div><div class="chips">{habchips(k)}</div><div class="chips">{dual(fsk(GV,k),fsk(GO,k))}</div><div class="note">{'<br>'.join(map(html.escape,notes(k))) or '<span class="none">—</span>'}</div></a>'''))
 def ph(dex,nm,f=None,o=None,note=''):
     a=cell(f,'f',van=True) if f else cell(None,'f'); b=cell(o,'o',van=True) if o else cell(None,'o')
     _pos=next((i for i,kk in enumerate(KEYS) if D[kk]['dex']>dex and not _reg(kk)),len(KEYS))-0.5
-    return (_pos,f'''<div class="row placeholder" data-n="{nm.lower()} {dex}" data-tv="" data-to="" data-hv="" data-ho="" data-fv="" data-fo=""><div class="num">{dex}</div><div>{a}</div><div>{b}</div><div class="nm">{nm}<small>Not in v0.11 data</small></div><div class="none">—</div><div class="none">—</div><div class="note none">{note}</div></div>''')
+    return (_pos,f'''<div class="row placeholder" data-n="{nm.lower()} {dex}" data-tv="" data-to="" data-hv="" data-ho="" data-fv="" data-fo="" data-obv="" data-obo=""><div class="num">{dex}</div><div>{a}</div><div>{b}</div><div class="nm">{nm}<small>Not in v0.11 data</small></div><div class="obc none">—</div><div class="none">—</div><div class="none">—</div><div class="note none">{note}</div></div>''')
 SHARED={'res://assets/original_pokemon/shellos_east/front.png':"This is Goomy's picture"}
 rows.append(ph(422,'Shellos','res://assets/original_pokemon/shellos_east/front.png','res://assets/original_pokemon/shellos_east/overworld.png','No species data. Its battle art file is a copy of Goomy\'s; its overworld art is real but not linked to any species.'))
 SHARED={}

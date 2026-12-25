@@ -20,7 +20,7 @@ header.top h1{font-size:1.6rem;line-height:1.2;margin:4px 0}
 .filters input{flex:1 1 200px}.filters select{flex:0 1 170px}
 #count{color:var(--mut);font-size:.9rem;margin-left:auto}
 #listview{max-width:1180px;margin:0 auto;padding:0 16px 40px}
-.head,.row{display:grid;grid-template-columns:44px 64px 84px minmax(120px,1fr) 1.5fr 1fr 1.3fr;gap:12px;align-items:center;padding:8px 4px;border-bottom:1px solid var(--line)}
+.head,.row{display:grid;grid-template-columns:44px 64px 84px minmax(100px,135px) 78px 1.6fr 1fr 1.3fr;gap:12px;align-items:center;padding:8px 4px;border-bottom:1px solid var(--line)}
 .head{color:var(--mut);font-size:.85rem;font-weight:600;position:sticky;top:56px;background:var(--bg);z-index:4}
 a.row{color:inherit;text-decoration:none}a.row:hover{background:var(--card)}
 .num{color:var(--mut);font-variant-numeric:tabular-nums}
@@ -41,12 +41,13 @@ body:not(.ov) .ovc,body:not(.ov) .ovr,body:not(.ov) .ovonly,body.ov .vonly{displ
 .enav{display:flex;gap:8px;align-items:center;justify-content:space-between;padding:10px 16px;margin:0 -16px 6px;border-bottom:1px solid var(--line);flex-wrap:wrap;position:sticky;top:0;z-index:5;background:var(--bar)}
 .enav a{color:var(--acc);text-decoration:none;font-weight:600}.enav a[aria-disabled=true]{visibility:hidden}
 [hidden]{display:none!important}
+.obc{text-align:center}.ob{color:#1a7f37;font-weight:800;font-size:1.15rem}
 a.mvl{color:var(--acc);text-decoration:none;font-weight:600}a.mvl:hover{text-decoration:underline}
 .mdesc{font-size:1.1rem;margin:.3em 0}
 .mlt{border-collapse:collapse}.mlt td,.mlt th{padding:2px 16px 2px 0;text-align:left;vertical-align:middle}
 .mlr{display:inline-flex;align-items:center;gap:8px;color:var(--fg);text-decoration:none;font-weight:600}.mlr:hover span{text-decoration:underline}
 img.msp{width:40px;height:40px;image-rendering:pixelated;object-fit:contain}
-@media(max-width:760px){.head{display:none}.row{grid-template-columns:40px 56px 44px 1fr}.row>div:nth-child(n+5){grid-column:1/-1}.filters select{flex:1 1 40%}}
+@media(max-width:760px){.head{display:none}.row{grid-template-columns:40px 56px 44px 1fr 28px}.row img.os{max-width:44px;height:auto!important}.row>div:nth-child(n+6){grid-column:1/-1}.filters select{flex:1 1 40%}}
 '''
 ECSS=B['CSS']
 # strip gen's own root/body rules that conflict
@@ -83,17 +84,17 @@ function toggleOv(){var on=!document.body.classList.contains('ov'),anc=null,top=
  if(anc!==null){var h2=[].slice.call(EB.querySelectorAll('h2')).filter(vis).filter(function(h){return h.textContent===anc})[0];if(h2)window.scrollBy(0,h2.getBoundingClientRect().top-top)}}
 function sync(){var on=document.body.classList.contains('ov');document.querySelectorAll('.mode').forEach(function(b){b.setAttribute('aria-pressed',on);b.textContent=on?'Gen3 Overhaul':'Vanilla'});if(typeof filt==='function')filt()}
 try{if(localStorage.getItem('pwmode')==='ov')document.body.classList.add('ov')}catch(e){}
-var rows=[].slice.call(LV.querySelectorAll('.row')),q=document.getElementById('q'),ft=document.getElementById('ft'),fh=document.getElementById('fh'),ff=document.getElementById('ff'),cnt=document.getElementById('count');
-function filt(){var o=document.body.classList.contains('ov'),s=q.value.trim().toLowerCase(),t=ft.value,a=fh.value,f=ff.value,c=0;
- rows.forEach(function(r){var ok=(!s||r.dataset.n.indexOf(s)>=0)&&(!t||(' '+(o?r.dataset.to:r.dataset.tv)+' ').indexOf(' '+t+' ')>=0)&&(!a||('|'+(o?r.dataset.ho:r.dataset.hv)+'|').indexOf('|'+a+'|')>=0)&&(!f||(' '+(o?r.dataset.fo:r.dataset.fv)+' ').indexOf(' '+f+' ')>=0);r.hidden=!ok;if(ok)c++});cnt.textContent=c+' shown'}
-[q,ft,fh,ff].forEach(function(e){e.addEventListener('input',filt)});filt();
+var rows=[].slice.call(LV.querySelectorAll('.row')),q=document.getElementById('q'),ft=document.getElementById('ft'),fh=document.getElementById('fh'),ff=document.getElementById('ff'),fob=document.getElementById('fob'),cnt=document.getElementById('count');
+function filt(){var o=document.body.classList.contains('ov'),s=q.value.trim().toLowerCase(),t=ft.value,a=fh.value,f=ff.value,ob=fob.value,c=0;
+ rows.forEach(function(r){var ok=(!s||r.dataset.n.indexOf(s)>=0)&&(!t||(' '+(o?r.dataset.to:r.dataset.tv)+' ').indexOf(' '+t+' ')>=0)&&(!a||('|'+(o?r.dataset.ho:r.dataset.hv)+'|').indexOf('|'+a+'|')>=0)&&(!f||(' '+(o?r.dataset.fo:r.dataset.fv)+' ').indexOf(' '+f+' ')>=0)&&(!ob||((o?r.dataset.obo:r.dataset.obv)==='1')===(ob==='1'));r.hidden=!ok;if(ok)c++});cnt.textContent=c+' shown'}
+[q,ft,fh,ff,fob].forEach(function(e){e.addEventListener('input',filt)});filt();
 addEventListener('hashchange',show);show();
 '''
 page=f'''<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Pokéwilds Pokédex</title><style>{LCSS}{ECSS}</style></head><body>
 <header class="top" id="intro"><h1>Pokéwilds Pokédex</h1><p class="sub">Every Pokémon in Pokéwilds Godot v0.11, read from the game's code and data. Click a Pokémon for its full page. The Vanilla / Gen3 Overhaul button matches the Gen3 Overhaul option in your game.</p>
-<p class="legend">Location = where you can encounter it. <span class="chip">Forest<b class="up">▲</b></span> = only appears already evolved, when your party outlevels the area. <span class="miss" style="display:inline-flex;width:auto;padding:0 5px">missing art</span> = no art in the game yet. <span class="ovlegend"><span class="chip ovc">Dashed</span> = only possible because of a Gen3 Overhaul evolution. A small "Vanilla" under an overworld sprite = the Gen3 Overhaul has no overworld art for it, so the game shows the original.</span> <span><small class="wart" style="display:inline">Wrong art</small> = the battle sprite is another Pokémon\'s picture; <small class="wart" style="display:inline">Broken art</small> = the game\'s sprite file is squashed into a thin strip (both game bugs).</span></p></header>
-<div class="filters" id="bar"><button class="mode" type="button" onclick="toggleOv()" aria-pressed="false" title="Match your game: Vanilla, or with the Gen3 Overhaul option on">Vanilla</button><input id="q" type="search" placeholder="Search name or number" aria-label="Search"><select id="ft" aria-label="Type"><option value="">All types</option>{opts(B['TYPES'],lambda x:x.title())}</select><select id="fh" aria-label="Location"><option value="">All locations</option>{opts(B['AREAS'])}</select><select id="ff" aria-label="Field skill"><option value="">All field skills</option>{opts(B['FMS'])}</select><span id="count"></span></div>
-<main id="listview"><div class="head"><div>No.</div><div>Battle</div><div>Overworld</div><div>Pokémon</div><div>Location</div><div>Field skills</div><div>Notes</div></div>{B['LIST']}</main>
+<p class="legend"><span class="ob">✓</span> = you can get it in this game version (found, event, fossil, evolving or hatching). Location = where you can encounter it. <span class="chip">Forest<b class="up">▲</b></span> = only appears already evolved, when your party outlevels the area. <span class="miss" style="display:inline-flex;width:auto;padding:0 5px">missing art</span> = no art in the game yet. <span class="ovlegend"><span class="chip ovc">Dashed</span> = only possible because of a Gen3 Overhaul evolution. A small "Vanilla" under an overworld sprite = the Gen3 Overhaul has no overworld art for it, so the game shows the original.</span> <span><small class="wart" style="display:inline">Wrong art</small> = the battle sprite is another Pokémon\'s picture; <small class="wart" style="display:inline">Broken art</small> = the game\'s sprite file is squashed into a thin strip (both game bugs).</span></p></header>
+<div class="filters" id="bar"><button class="mode" type="button" onclick="toggleOv()" aria-pressed="false" title="Match your game: Vanilla, or with the Gen3 Overhaul option on">Vanilla</button><input id="q" type="search" placeholder="Search name or number" aria-label="Search"><select id="ft" aria-label="Type"><option value="">All types</option>{opts(B['TYPES'],lambda x:x.title())}</select><select id="fh" aria-label="Location"><option value="">All locations</option>{opts(B['AREAS'])}</select><select id="ff" aria-label="Field skill"><option value="">All field skills</option>{opts(B['FMS'])}</select><select id="fob" aria-label="Obtainable"><option value="">Obtainable or not</option><option value="1">Obtainable</option><option value="0">Not obtainable</option></select><span id="count"></span></div>
+<main id="listview"><div class="head"><div>No.</div><div>Battle</div><div>Overworld</div><div>Pokémon</div><div>Obtainable</div><div>Location</div><div>Field skills</div><div>Notes</div></div>{B['LIST']}</main>
 <div id="entryview" hidden><nav class="enav"><a href="#" id="back">← All Pokémon</a><button class="mode" type="button" onclick="toggleOv()" aria-pressed="false" title="Match your game: Vanilla, or with the Gen3 Overhaul option on">Vanilla</button><span><a id="prev" href="#"></a> &nbsp; <a id="next" href="#"></a></span></nav><div id="entrybody"></div></div>
 <script>window.__D={json.dumps(data,separators=(',',':'),ensure_ascii=False)};</script><script>{js}</script></body></html>'''
 open(OUT,'w',encoding='utf-8').write(page); print('wrote',OUT)
