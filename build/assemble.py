@@ -41,6 +41,11 @@ body:not(.ov) .ovc,body:not(.ov) .ovr,body:not(.ov) .ovonly,body.ov .vonly{displ
 .enav{display:flex;gap:8px;align-items:center;justify-content:space-between;padding:10px 16px;margin:0 -16px 6px;border-bottom:1px solid var(--line);flex-wrap:wrap;position:sticky;top:0;z-index:5;background:var(--bar)}
 .enav a{color:var(--acc);text-decoration:none;font-weight:600}.enav a[aria-disabled=true]{visibility:hidden}
 [hidden]{display:none!important}
+a.mvl{color:var(--acc);text-decoration:none;font-weight:600}a.mvl:hover{text-decoration:underline}
+.mdesc{font-size:1.1rem;margin:.3em 0}
+.mlt{border-collapse:collapse}.mlt td,.mlt th{padding:2px 16px 2px 0;text-align:left;vertical-align:middle}
+.mlr{display:inline-flex;align-items:center;gap:8px;color:var(--fg);text-decoration:none;font-weight:600}.mlr:hover span{text-decoration:underline}
+img.msp{width:40px;height:40px;image-rendering:pixelated;object-fit:contain}
 @media(max-width:760px){.head{display:none}.row{grid-template-columns:40px 56px 44px 1fr}.row>div:nth-child(n+5){grid-column:1/-1}.filters select{flex:1 1 40%}}
 '''
 ECSS=B['CSS']
@@ -51,16 +56,19 @@ ECSS=re.sub(r'@media\(prefers-color-scheme:dark\)\{:root:not\(\[data-theme=light
 ECSS=re.sub(r'body\{margin:0;background:var\(--bg\);color:var\(--fg\);font:[^}]*\}','',ECSS)
 ECSS=ECSS.replace('main{max-width:980px;margin:0 auto;padding:16px}','')
 opts=lambda L,f=lambda x:x:''.join(f'<option value="{html.escape(x)}">{html.escape(f(x))}</option>' for x in L)
-data={'ent':B['ENT'],'order':B['ORDER'],'names':B['NAMES'],'imgs':B['IMGS']}
+data={'ent':B['ENT'],'order':B['ORDER'],'morder':B['MORDER'],'names':B['NAMES'],'imgs':B['IMGS']}
 js=r'''
 var DATA=window.__D;var IM=DATA.imgs;
 function fill(root){root.querySelectorAll('img[data-i]').forEach(function(im){im.src='data:image/png;base64,'+IM[+im.getAttribute('data-i')];im.removeAttribute('data-i')})}
 var LV=document.getElementById('listview'),EV=document.getElementById('entryview'),EB=document.getElementById('entrybody'),BAR=document.getElementById('bar'),INTRO=document.getElementById('intro');
 var listScroll=0,listFilled=false;
+var lastMon='';
 function show(){var h=decodeURIComponent(location.hash.slice(1));
- if(h&&DATA.ent[h]){if(!EV.hidden&&0){} if(EV.hidden)listScroll=window.scrollY;
-  EB.innerHTML=DATA.ent[h];fill(EB);var i=DATA.order.indexOf(h);
-  var p=DATA.order[i-1],n=DATA.order[i+1],pa=document.getElementById('prev'),na=document.getElementById('next');
+ if(h&&DATA.ent[h]){var isMove=h.indexOf('move-')===0,bk=document.getElementById('back');
+  if(isMove&&lastMon){bk.href='#'+lastMon;bk.textContent='← '+DATA.names[lastMon]}else{bk.href='#';bk.textContent='← All Pokémon'}
+  if(!isMove)lastMon=h;if(!EV.hidden&&0){} if(EV.hidden)listScroll=window.scrollY;
+  EB.innerHTML=DATA.ent[h];fill(EB);var ord=isMove?DATA.morder:DATA.order,i=ord.indexOf(h);
+  var p=ord[i-1],n=ord[i+1],pa=document.getElementById('prev'),na=document.getElementById('next');
   if(p){pa.href='#'+p;pa.textContent='← '+DATA.names[p];pa.removeAttribute('aria-disabled')}else pa.setAttribute('aria-disabled','true');
   if(n){na.href='#'+n;na.textContent=DATA.names[n]+' →';na.removeAttribute('aria-disabled')}else na.setAttribute('aria-disabled','true');
   LV.hidden=true;BAR.hidden=true;INTRO.hidden=true;EV.hidden=false;sync();window.scrollTo(0,0);document.title=DATA.names[h]+' · Pokéwilds Pokédex';
@@ -86,7 +94,7 @@ page=f'''<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="
 <p class="legend">Location = where you can encounter it. <span class="chip">Forest<b class="up">▲</b></span> = only appears already evolved, when your party outlevels the area. <span class="miss" style="display:inline-flex;width:auto;padding:0 5px">missing art</span> = no art in the game yet. <span class="ovlegend"><span class="chip ovc">Dashed</span> = only possible because of a Gen3 Overhaul evolution. A small "Vanilla" under an overworld sprite = the Gen3 Overhaul has no overworld art for it, so the game shows the original.</span> <span><small class="wart" style="display:inline">Wrong art</small> = the battle sprite is another Pokémon\'s picture; <small class="wart" style="display:inline">Broken art</small> = the game\'s sprite file is squashed into a thin strip (both game bugs).</span></p></header>
 <div class="filters" id="bar"><button class="mode" type="button" onclick="toggleOv()" aria-pressed="false" title="Match your game: Vanilla, or with the Gen3 Overhaul option on">Vanilla</button><input id="q" type="search" placeholder="Search name or number" aria-label="Search"><select id="ft" aria-label="Type"><option value="">All types</option>{opts(B['TYPES'],lambda x:x.title())}</select><select id="fh" aria-label="Location"><option value="">All locations</option>{opts(B['AREAS'])}</select><select id="ff" aria-label="Field skill"><option value="">All field skills</option>{opts(B['FMS'])}</select><span id="count"></span></div>
 <main id="listview"><div class="head"><div>No.</div><div>Battle</div><div>Overworld</div><div>Pokémon</div><div>Location</div><div>Field skills</div><div>Notes</div></div>{B['LIST']}</main>
-<div id="entryview" hidden><nav class="enav"><a href="#">← All Pokémon</a><button class="mode" type="button" onclick="toggleOv()" aria-pressed="false" title="Match your game: Vanilla, or with the Gen3 Overhaul option on">Vanilla</button><span><a id="prev" href="#"></a> &nbsp; <a id="next" href="#"></a></span></nav><div id="entrybody"></div></div>
+<div id="entryview" hidden><nav class="enav"><a href="#" id="back">← All Pokémon</a><button class="mode" type="button" onclick="toggleOv()" aria-pressed="false" title="Match your game: Vanilla, or with the Gen3 Overhaul option on">Vanilla</button><span><a id="prev" href="#"></a> &nbsp; <a id="next" href="#"></a></span></nav><div id="entrybody"></div></div>
 <script>window.__D={json.dumps(data,separators=(',',':'),ensure_ascii=False)};</script><script>{js}</script></body></html>'''
 open(OUT,'w',encoding='utf-8').write(page); print('wrote',OUT)
 print(len(page.encode())/1e6,'MB')

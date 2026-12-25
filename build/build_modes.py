@@ -54,7 +54,7 @@ MEGA_ENC={
 for _k,(_a,_p,_m) in MEGA_ENC.items():
     DD.ENC.setdefault(_k,[]).append(dict(area=_a,route='wf',page=_p,method=f'{_m} (lvl 70)',via=None,ov=False,time='Any time'))
 MEGA_SHORT={k:('Boss battle, once per world' if k=='mega_gengar' else 'Wild Mega, once per world') for k in MEGA_ENC}
-FIX={'mrmime':'Mr. Mime','mime_jr':'Mime Jr.','nidoran_m':'Nidoran♂','nidoran_f':'Nidoran♀','mrrime':'Mr. Rime','porygon_z':'Porygon-Z','hooh':'Ho-Oh','farfetchd':"Farfetch'd",'sirfetchd':"Sirfetch'd",'type_null':'Type: Null','jangmo_o':'Jangmo-o','hakamo_o':'Hakamo-o','kommo_o':'Kommo-o'}
+FIX={'farfetch_d':"Farfetch'd",'farfetch_d_galarian':"Farfetch'd Galarian",'sirfetch_d':"Sirfetch'd",'jangmo-o':'Jangmo-o','hakamo-o':'Hakamo-o','kommo-o':'Kommo-o','mrmime':'Mr. Mime','mime_jr':'Mime Jr.','nidoran_m':'Nidoran♂','nidoran_f':'Nidoran♀','mrrime':'Mr. Rime','porygon_z':'Porygon-Z','hooh':'Ho-Oh','farfetchd':"Farfetch'd",'sirfetchd':"Sirfetch'd",'type_null':'Type: Null','jangmo_o':'Jangmo-o','hakamo_o':'Hakamo-o','kommo_o':'Kommo-o'}
 def nice(k):
     if k in FIX: return FIX[k]
     D=GO['D']
@@ -241,6 +241,10 @@ def ded(s):
         if u not in IMG: IMG[u]=len(IMG)
         return f'data-i="{IMG[u]}"'
     return re.sub(r'src="(data:image/png;base64,[A-Za-z0-9+/=]+)"',rep,s)
+import movepages
+from paths import GAME as _GAME
+MPAGES,MNAMES,MORDER=movepages.build(GV,GO,KEYS,nice,_GAME)
+ENT.update(MPAGES)
 LIST=ded(LIST); ENT={k:ded(v) for k,v in ENT.items()}
 IMGS=[None]*len(IMG)
 for u,i in IMG.items(): IMGS[i]=u[len('data:image/png;base64,'):]
@@ -248,5 +252,5 @@ TYPES=['NORMAL','FIRE','WATER','ELECTRIC','GRASS','ICE','FIGHTING','POISON','GRO
 AREAS=['Forest','Deep Forest','Savanna','Beach','Mountain','Snow','Wooded Lake','Desert','Oasis','Ruins','Graveyard','Volcano','Pokémon Mansion','Ocean','River','Water','Fishing','Smashed graves','Anywhere']
 used=set(a for k in KEYS for a in DD.areas(k)); AREAS=[a for a in AREAS if a in used]+sorted(used-set(AREAS))
 FMS=[m for m in GO['FM_ORDER'] if any(m in GO['field_skills'](k) or m in GV['field_skills'](k) for k in KEYS)]
-json.dump({'LIST':LIST,'ENT':ENT,'IMGS':IMGS,'ORDER':KEYS,'AREAS':AREAS,'FMS':FMS,'TYPES':TYPES,'NAMES':{k:nice(k) for k in KEYS},'CSS':GO['CSS']},open(os.path.join(CACHE,'built.json'),'w'))
+json.dump({'LIST':LIST,'ENT':ENT,'IMGS':IMGS,'ORDER':KEYS,'AREAS':AREAS,'FMS':FMS,'TYPES':TYPES,'NAMES':{**{k:nice(k) for k in KEYS},**MNAMES},'MORDER':['move-'+m.lower() for m in MORDER],'CSS':GO['CSS']},open(os.path.join(CACHE,'built.json'),'w'))
 print('rows',len(rows),'imgs',len(IMGS))

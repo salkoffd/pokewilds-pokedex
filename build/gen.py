@@ -137,7 +137,7 @@ def moverow(l):
     if not m: return f'<tr class="nog"><td>{l["level"]}</td><td>{nm}</td><td colspan="4">not in this version of the game</td></tr>'
     pw=m['power'];cat='Status' if pw==0 else CAT.get(key,'SPECIAL').title()
     acc=m['accuracy']
-    return f'<tr><td>{l["level"]}</td><td>{nm}</td><td><span class="ty t-{m["type"].lower()}">{m["type"].title()}</span></td><td><span class="cat c-{cat.lower()}">{cat}</span></td><td>{pw or "—"}</td><td>{acc or "—"}</td></tr>'
+    return f'<tr><td>{l["level"]}</td><td><a class="mvl" href="#move-{key.lower()}">{nm}</a></td><td><span class="ty t-{m["type"].lower()}">{m["type"].title()}</span></td><td><span class="cat c-{cat.lower()}">{cat}</span></td><td>{pw or "—"}</td><td>{acc or "—"}</td></tr>'
 def evo_html(k,hashes):
     out={}
     for mode in ('base','ov'):
