@@ -54,7 +54,7 @@ MEGA_ENC={
 for _k,(_a,_p,_m) in MEGA_ENC.items():
     DD.ENC.setdefault(_k,[]).append(dict(area=_a,route='wf',page=_p,method=f'{_m} (lvl 70)',via=None,ov=False,time='Any time'))
 MEGA_SHORT={k:('Boss battle, once per world' if k=='mega_gengar' else 'Wild Mega, once per world') for k in MEGA_ENC}
-FIX={'mrmime_galarian':'Mr. Mime Galarian','farfetch_d':"Farfetch'd",'farfetch_d_galarian':"Farfetch'd Galarian",'sirfetch_d':"Sirfetch'd",'jangmo-o':'Jangmo-o','hakamo-o':'Hakamo-o','kommo-o':'Kommo-o','mrmime':'Mr. Mime','mime_jr':'Mime Jr.','nidoran_m':'Nidoran♂','nidoran_f':'Nidoran♀','mrrime':'Mr. Rime','porygon_z':'Porygon-Z','hooh':'Ho-Oh','farfetchd':"Farfetch'd",'sirfetchd':"Sirfetch'd",'type_null':'Type: Null','jangmo_o':'Jangmo-o','hakamo_o':'Hakamo-o','kommo_o':'Kommo-o'}
+FIX={'ho_oh':'Ho-Oh','mrmime_galarian':'Mr. Mime Galarian','farfetch_d':"Farfetch'd",'farfetch_d_galarian':"Farfetch'd Galarian",'sirfetch_d':"Sirfetch'd",'jangmo-o':'Jangmo-o','hakamo-o':'Hakamo-o','kommo-o':'Kommo-o','mrmime':'Mr. Mime','mime_jr':'Mime Jr.','nidoran_m':'Nidoran♂','nidoran_f':'Nidoran♀','mrrime':'Mr. Rime','porygon_z':'Porygon-Z','hooh':'Ho-Oh','farfetchd':"Farfetch'd",'sirfetchd':"Sirfetch'd",'type_null':'Type: Null','jangmo_o':'Jangmo-o','hakamo_o':'Hakamo-o','kommo_o':'Kommo-o'}
 def nice(k):
     if k in FIX: return FIX[k]
     D=GO['D']
